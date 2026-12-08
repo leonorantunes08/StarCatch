@@ -11,5 +11,14 @@ namespace LanternHollow
         public const float FloorY = -3.5f;   // y of the floor / player line
         public const float Gravity = 18f;      // units per second, per second
         public const float JumpSpeed = 5.88f;  // units per second, upwards
+
+        public const float StarFallSpeed = 3.5f;      // units per second, downwards
+        public const float StarSpawnInterval = 1.2f;   // seconds between spawns
+        public const float StarSpawnY = 5.5f;         // y where stars enter (top edge)
+        public const float StarDespawnY = -5.5f;      // y where stars leave (bottom edge)
+        public const float StarMinX = -7.5f;          // leftmost spawn x
+        public const float StarMaxX = 7.5f;           // rightmost spawn x
+        public const int StarPoints = 10;             // points per caught star
+        public const float CatchRadius = 0.8f;        // catch radius around player
     }
 }
