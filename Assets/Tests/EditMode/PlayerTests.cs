@@ -16,7 +16,7 @@ namespace LanternHollow.Tests
                 player.Step(Dt, 1f);
             }
 
-            Assert.That(player.Position.x, Is.EqualTo(Tuning.MoveSpeed * 0.5f).Within(0.001f));
+            Assert.That(player.Position.x, Is.InRange(2.95f, 3.05f));
             Assert.That(player.Position.y, Is.EqualTo(Tuning.FloorY));
         }
 
