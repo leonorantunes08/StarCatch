@@ -10,32 +10,43 @@ namespace LanternHollow
     public class StarGameController : MonoBehaviour
     {
         StarSpawner spawner;
+        MeteorSpawner meteors;
         PlayerController player;
 
         readonly List<GameObject> starViews = new List<GameObject>();
+        readonly List<GameObject> meteorViews = new List<GameObject>();
         Text scoreText;
+        Text livesText;
         Sprite starSprite;
+        Sprite meteorSprite;
 
         void Awake()
         {
             spawner = new StarSpawner();
-            player = FindObjectOfType<PlayerController>();
+            meteors = new MeteorSpawner();
+            player = FindAnyObjectByType<PlayerController>();
             BuildScoreText();
+            BuildLivesText();
             starSprite = MakeStarSprite();
+            meteorSprite = MakeMeteorSprite();
         }
 
         void Update()
         {
             float dt = Time.deltaTime;
             spawner.Step(dt);
+            meteors.Step(dt);
 
             if (player != null)
             {
                 spawner.CheckCatches(player.transform.position);
+                meteors.CheckHits(player.transform.position);
             }
 
             UpdateScoreText();
+            UpdateLivesText();
             SyncStarViews();
+            SyncMeteorViews();
         }
 
         void BuildScoreText()
@@ -111,6 +122,82 @@ namespace LanternHollow
             if (scoreText != null)
             {
                 scoreText.text = "Score: " + spawner.Score;
+            }
+        }
+
+        void BuildLivesText()
+        {
+            var canvasGO = new GameObject("LivesCanvas");
+            var canvas = canvasGO.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+
+            var textGO = new GameObject("LivesText");
+            textGO.transform.SetParent(canvasGO.transform, false);
+            livesText = textGO.AddComponent<Text>();
+            livesText.text = "Lives: " + meteors.Lives;
+            livesText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            livesText.fontSize = 24;
+            livesText.alignment = TextAnchor.MiddleLeft;
+            livesText.color = Color.white;
+
+            var rect = textGO.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(20f, -20f);
+            rect.sizeDelta = new Vector2(400f, 40f);
+        }
+
+        Sprite MakeMeteorSprite()
+        {
+            var tex = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+            var pixels = new Color[64 * 64];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                pixels[i] = Color.red;
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
+        }
+
+        void SyncMeteorViews()
+        {
+            var ms = meteors.Meteors;
+
+            // Ensure we have exactly one view per meteor.
+            while (meteorViews.Count < ms.Count)
+            {
+                var view = new GameObject("Meteor");
+                var sr = view.AddComponent<SpriteRenderer>();
+                sr.sprite = meteorSprite;
+                sr.color = Color.red;
+                // ~0.64 units at the default 100 PPU.
+                view.transform.localScale = Vector3.one * 0.64f;
+                meteorViews.Add(view);
+            }
+            while (meteorViews.Count > ms.Count)
+            {
+                int last = meteorViews.Count - 1;
+                if (meteorViews[last] != null)
+                {
+                    Object.Destroy(meteorViews[last]);
+                }
+                meteorViews.RemoveAt(last);
+            }
+
+            // Assign positions.
+            for (int i = 0; i < ms.Count; i++)
+            {
+                meteorViews[i].transform.position = new Vector3(ms[i].x, ms[i].y, 0f);
+            }
+        }
+
+        void UpdateLivesText()
+        {
+            if (livesText != null)
+            {
+                livesText.text = "Lives: " + meteors.Lives;
             }
         }
     }

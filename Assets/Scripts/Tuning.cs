@@ -20,5 +20,15 @@ namespace LanternHollow
         public const float StarMaxX = 7.5f;           // rightmost spawn x
         public const int StarPoints = 10;             // points per caught star
         public const float CatchRadius = 0.8f;        // catch radius around player
+
+        // Meteor rules.
+        public const int StartingLives = 3;           // lives the player starts with
+        public const float MeteorFallSpeed = 4.5f;    // units per second, downwards
+        public const float MeteorSpawnInterval = 1.6f; // seconds between spawns
+        public const float MeteorSpawnY = 5.5f;       // y where meteors enter (top edge)
+        public const float MeteorDespawnY = -5.5f;    // y where meteors leave (bottom edge)
+        public const float MeteorMinX = -7.5f;        // leftmost spawn x
+        public const float MeteorMaxX = 7.5f;         // rightmost spawn x
+        public const float HitRadius = 0.8f;          // hit radius around player
     }
 }
