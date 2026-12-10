@@ -17,8 +17,12 @@ namespace LanternHollow
         readonly List<GameObject> meteorViews = new List<GameObject>();
         Text scoreText;
         Text livesText;
+        Text gameOverText;
+        GameObject gameOverCanvas;
         Sprite starSprite;
         Sprite meteorSprite;
+
+        GameState gameState;
 
         void Awake()
         {
@@ -27,12 +31,35 @@ namespace LanternHollow
             player = FindAnyObjectByType<PlayerController>();
             BuildScoreText();
             BuildLivesText();
+            BuildGameOverText();
             starSprite = MakeStarSprite();
             meteorSprite = MakeMeteorSprite();
+            gameState = new GameState();
         }
 
         void Update()
         {
+            if (gameState.IsGameOver)
+            {
+                gameOverCanvas.SetActive(true);
+                UpdateGameOverText();
+                if (Input.GetKeyDown(Tuning.RestartKey))
+                {
+                    RestartGame();
+                }
+                return;
+            }
+
+            // Hide the Game Over panel when not in Game Over (at start and after restart).
+            gameOverText.text = "";
+            gameOverCanvas.SetActive(false);
+
+            // Lives reached zero: enter Game Over before stepping this frame.
+            if (meteors.Lives == 0)
+            {
+                gameState.EndRun(spawner.Score);
+            }
+
             float dt = Time.deltaTime;
             spawner.Step(dt);
             meteors.Step(dt);
@@ -47,6 +74,30 @@ namespace LanternHollow
             UpdateLivesText();
             SyncStarViews();
             SyncMeteorViews();
+        }
+
+        void RestartGame()
+        {
+            gameState.Restart(player.Player, spawner, meteors);
+
+            // Destroy every spawned star/meteor view so nothing falls during Game Over.
+            foreach (var view in starViews)
+            {
+                if (view != null)
+                {
+                    Object.Destroy(view);
+                }
+            }
+            starViews.Clear();
+
+            foreach (var view in meteorViews)
+            {
+                if (view != null)
+                {
+                    Object.Destroy(view);
+                }
+            }
+            meteorViews.Clear();
         }
 
         void BuildScoreText()
@@ -198,6 +249,39 @@ namespace LanternHollow
             if (livesText != null)
             {
                 livesText.text = "Lives: " + meteors.Lives;
+            }
+        }
+
+        void BuildGameOverText()
+        {
+            gameOverCanvas = new GameObject("GameOverCanvas");
+            var canvas = gameOverCanvas.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+
+            var textGO = new GameObject("GameOverText");
+            textGO.transform.SetParent(gameOverCanvas.transform, false);
+            gameOverText = textGO.AddComponent<Text>();
+            gameOverText.text = "";
+            gameOverText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            gameOverText.fontSize = 30;
+            gameOverText.alignment = TextAnchor.MiddleCenter;
+            gameOverText.color = Color.white;
+
+            var rect = textGO.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(600f, 200f);
+        }
+
+        void UpdateGameOverText()
+        {
+            if (gameOverText != null)
+            {
+                gameOverText.text = "GAME OVER\nFinal Score: " + spawner.Score +
+                    "\nBest Score: " + gameState.BestScore +
+                    "\nPress R to Restart";
             }
         }
     }

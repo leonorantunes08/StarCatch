@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace LanternHollow
 {
     // All game numbers live here. Units: Unity units and seconds. Y points UP.
@@ -30,5 +32,6 @@ namespace LanternHollow
         public const float MeteorMinX = -7.5f;        // leftmost spawn x
         public const float MeteorMaxX = 7.5f;         // rightmost spawn x
         public const float HitRadius = 0.8f;          // hit radius around player
+        public const KeyCode RestartKey = KeyCode.R;   // key pressed to restart after Game Over
     }
 }

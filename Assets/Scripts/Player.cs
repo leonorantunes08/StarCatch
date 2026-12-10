@@ -20,5 +20,10 @@ namespace LanternHollow
             pos.x = Mathf.Clamp(pos.x, Tuning.MinX, Tuning.MaxX);
             Position = pos;
         }
+
+        public void Reset()
+        {
+            Position = new Vector2(0f, Tuning.FloorY);
+        }
     }
 }

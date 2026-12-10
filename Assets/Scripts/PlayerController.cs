@@ -8,6 +8,12 @@ namespace LanternHollow
     {
         Player player;
 
+        // When true (set by StarGameController during Game Over), movement stops.
+        public bool Paused { get; set; }
+
+        // Expose the plain C# player so GameState can reset it on restart.
+        public Player Player => player;
+
         void Awake()
         {
             player = new Player(0f, Tuning.FloorY);
@@ -16,6 +22,11 @@ namespace LanternHollow
 
         void Update()
         {
+            if (Paused)
+            {
+                return;
+            }
+
             float dir = Input.GetAxisRaw("Horizontal");
             player.Step(Time.deltaTime, dir);
             transform.position = new Vector3(player.Position.x, player.Position.y, transform.position.z);

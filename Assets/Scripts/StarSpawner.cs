@@ -47,6 +47,14 @@ namespace LanternHollow
 
         // Remove stars caught within CatchRadius of `position` and award
         // StarPoints per catch. Returns the number caught this frame.
+        // Reset the run: clear active stars, spawn timer, and score.
+        public void Reset()
+        {
+            stars.Clear();
+            spawnTimer = 0f;
+            Score = 0;
+        }
+
         public int CheckCatches(Vector2 position)
         {
             float radiusSq = Tuning.CatchRadius * Tuning.CatchRadius;

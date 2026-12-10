@@ -52,6 +52,14 @@ namespace LanternHollow
 
         // Remove meteors that hit within HitRadius of `position` and subtract
         // one life per hit (clamped at 0). Returns the number hit this frame.
+        // Reset the run: clear active meteors, spawn timer, and restore starting lives.
+        public void Reset()
+        {
+            meteors.Clear();
+            spawnTimer = 0f;
+            Lives = Tuning.StartingLives;
+        }
+
         public int CheckHits(Vector2 position)
         {
             float radiusSq = Tuning.HitRadius * Tuning.HitRadius;
