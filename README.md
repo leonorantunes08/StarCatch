@@ -1,46 +1,34 @@
-# Lantern Hollow: Unity starter
+# StarCatch — Vertical Slice
 
-The starting point for the class "Vibe Coding a 2D Game with an AI Agent" (Unity edition).
-It is an empty Unity 6 project with one passing test. During the class the agent builds the game around it.
+A fast-paced 2D arcade vertical slice where you move horizontally along the bottom of the screen to catch falling stars for points (+10) while dodging meteors (3 lives). When all 3 lives are lost, the game shows your Final Score and Best Score and lets you press `R` to restart.
 
-## Instructions
+## Starting Point
+- **Chosen starting point:** Started from the class starter project **Lantern Hollow**, adapted to build the **StarCatch** vertical slice from my game briefing.
+- **Game briefing link:** https://drive.google.com/file/d/1e2CPHc1m6ik3MV1t906IXKUUDLF1_xG6/view
 
-1. Install **Git** and **Unity Hub**, then install the editor **Unity 6000.6.10f1** from the Hub
-   (add the module for your computer if the Hub asks, nothing else is needed).
-2. Get the project: `git clone <URL of this repo>` into a folder whose path has no spaces or special letters.
-   (On Windows the folder must be on an NTFS drive, not a network or cloud-synced folder.)
-3. Open **Unity Hub > Add > Add project from disk** and pick the cloned folder.
-   If the Hub says the editor version is missing, install the version it names.
-   The first open imports everything and can take several minutes.
-4. When the Console (Window > General > Console) shows no red errors, open
-   **Window > General > Test Runner**, choose **EditMode**, and click **Run All**.
-   You should see **1 passed** (`SmokeTests / Tuning_Has_Sane_Gravity`).
-5. Do the **Unity MCP handout** (connects Cline to the editor). You do this once, at home.
+## Controls
+- **Move Left / Right:** `Left` / `Right` Arrow keys or `A` / `D`
+- **Restart (on Game Over):** `R`
 
-If steps 4 and 5 work, you are ready.
+## How to Run
 
-## What is in the project
+### Option 1: Packaged Build (macOS)
+1. Download and unzip the macOS build archive inside the `Build/` folder.
+2. Run `StarCatch.app` on macOS.
 
-| Path | What it is |
-|---|---|
-| `Assets/Scripts/Tuning.cs` | All game numbers (MoveSpeed 2.2, Gravity 18, JumpSpeed 5.88). Units and seconds, Y points up. |
-| `Assets/Scripts/LanternHollow.asmdef` | Puts the game code in its own assembly so the tests can see it. |
-| `Assets/Tests/EditMode/` | The smoke test and its assembly definition. EditMode tests run without pressing Play. |
-| `Assets/Scenes/Main.unity` | The level. Empty for now. |
-| `AGENTS.md` | The map the agent reads at the start of every task. You add one rule in Ex 2. |
+### Option 2: Clean Clone (Unity Editor)
+1. Clone this repository and open the root folder in **Unity Hub** using **Unity 6000.6.12f1**.
+2. Open `Assets/Scenes/Main.unity`.
+3. Press **Play** in the Unity Editor.
+4. *(Optional)* To run automated tests: open **Window > General > Test Runner**, select the **EditMode** tab, and click **Run All** (all 9 tests should pass).
 
-## Rules for git in Unity
+## Coding-Agent Gameplay System & Agent Type
+- **System:** The star catch and meteor hit detection rule (`CatchRadius` / `HitRadius` checks).
+- **Agent type:** **Simple reflex agent** — the catch/hit rule acts purely on the current-frame distance between the player and each falling object against `Tuning.cs` thresholds, with no memory of past states or future goals.
 
-- **Always commit the `.meta` files** together with their assets. Without them, scripts lose their connections.
-- Never commit `Library/`, `Temp/`, `Logs/` or `UserSettings/` (the `.gitignore` already keeps them out).
-- A GitHub check runs on every push and tells you if a `.meta` file is missing.
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| "Open with a different version?" | Choose to install 6000.6.10f1. Do not upgrade the project to a newer editor in class. |
-| The Test Runner shows no tests | Check that `Assets/Tests/EditMode/LanternHollow.Tests.EditMode.asmdef` exists with its `.meta`, then wait for the compile to finish. |
-| Red errors in the Console right after cloning | Close Unity, delete the `Library/` folder, open the project again. |
-| Scripts show "Missing" on objects | A `.meta` file was not committed. Restore it from git: `git restore .` |
-| The project opens in Safe Mode | Read the first error in the dialog, fix it, then choose "Ignore" only if the Console is clean after. |
+## Placeholders and Missing Features
+Per the StarCatch briefing and vertical-slice scope, the following are intentionally missing or simplified:
+- **Level 2 (homing meteors) and Level 3 (persistent ground meteor hazards):** Not implemented; this vertical slice focuses on the complete Level 1 start-to-Game-Over-to-restart loop.
+- **Main Menu & Pause Menu:** Not implemented; the game starts directly in `Main.unity`.
+- **Animations & Particle Effects:** Not implemented; sprites are static 2D sprites.
+- **Sound & Music:** Not implemented (optional for this assignment).
